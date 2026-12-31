@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MSEDCL Substation Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <h1>MAHARASHTRA STATE ELECTRICITY DISTRIBUTION CO. LTD.</h1>
+    <p>SUBSTATION MANAGEMENT SYSTEM</p>
+    <span id="headerSubstationName">Sub-Station: (Dashboard मध्ये नाव टाका)</span>
+  </header>
+
+  <div class="top">
+    <button type="button" class="btn-g" id="saveBtn">SAVE DATA</button>
+    <button type="button" class="btn-b" id="fullPdfBtn">FULL PDF (A4)</button>
+    <button type="button" class="btn-o" id="sldBtn" onclick="window.location.href='sld.html'">SLD DRAW</button>
+    <button type="button" class="btn-y" id="toggleBtn">EXPAND ALL</button>
+    <button type="button" class="btn-red" id="resetBtn">RESET ALL</button>
+  </div>
+
+  <main id="app"></main>
+
+  <footer class="app-footer">
+    <div class="footer-brand">MSEDCL • SUBSTATION MANAGEMENT SYSTEM</div>
+    <div class="footer-sub">Clean A4 PDF Report Generator • Auto-Saved Offline Storage</div>
+    <div class="footer-badge">Powered for Fast Field Data Entry</div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
