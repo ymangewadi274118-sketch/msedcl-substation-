@@ -98,8 +98,8 @@
   function updateHeaderSubstation() {
     const el = document.getElementById("headerSubstationName");
     if (!el) return;
-    const name = getSubstationName();
-    el.textContent = name ? "Sub-Station: " + name : "YALMAR MANGEWADI SUB-STATION";
+    const name = getSubstationName() || "YALMAR MANGEWADI SUB-STATION";
+    el.textContent = "Sub-Station: " + name;
   }
 
   function toast(msg) {
