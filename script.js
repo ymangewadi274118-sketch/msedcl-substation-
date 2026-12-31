@@ -99,7 +99,7 @@
     const el = document.getElementById("headerSubstationName");
     if (!el) return;
     const name = getSubstationName();
-    el.textContent = name ? "Sub-Station: " + name : "Sub-Station: YALMAR MANGEWADI SUB-STATION";
+    el.textContent = name ? "Sub-Station: " + name : "YALMAR MANGEWADI SUB-STATION";
   }
 
   function toast(msg) {
