@@ -98,7 +98,7 @@
   function updateHeaderSubstation() {
     const el = document.getElementById("headerSubstationName");
     if (!el) return;
-    const name = getSubstationName() || "YALMAR MANGEWADI SUB-STATION";
+    const name = getSubstationName() || "33/11 KV YALMAR MANGEWADI SUB-STATION";
     el.textContent = name;
   }
 
