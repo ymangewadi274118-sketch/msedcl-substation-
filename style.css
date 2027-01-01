@@ -334,3 +334,44 @@ footer.app-footer .footer-badge {
   .top, main#app { max-width: 100%; padding-left: 10px; padding-right: 10px; }
   details.main > summary { padding: 14px 16px; font-size: 13.5px; }
 }
+
+/* ---------- MOBILE HEADER & FOOTER ONE-LINE FIX ---------- */
+@media (max-width: 600px) {
+  header {
+    padding: 12px 6px !important;
+  }
+
+  /* MAHARASHTRA STATE ELECTRICITY DISTRIBUTION CO. LTD. */
+  header h1 {
+    font-size: clamp(11px, 3.2vw, 14px) !important;
+    white-space: nowrap !important;
+    letter-spacing: 0.1px !important;
+  }
+
+  /* SUBSTATION MANAGEMENT SYSTEM */
+  header p {
+    font-size: clamp(9.5px, 2.7vw, 12px) !important;
+    white-space: nowrap !important;
+  }
+
+  /* 33/11 KV YALMAR MANGEWADI SUB-STATION */
+  #headerSubstationName {
+    display: inline-block !important;
+    max-width: 96% !important;
+    font-size: clamp(10px, 2.9vw, 12.5px) !important;
+    padding: 5px 10px !important;
+    white-space: nowrap !important;
+  }
+
+  /* FOOTER मधील नावेही एका ओळीत */
+  .app-footer .footer-brand {
+    font-size: clamp(10px, 2.9vw, 12.5px) !important;
+    white-space: nowrap !important;
+  }
+
+  .app-footer .footer-sub {
+    font-size: clamp(8.5px, 2.4vw, 10.5px) !important;
+    white-space: nowrap !important;
+  }
+}
+
