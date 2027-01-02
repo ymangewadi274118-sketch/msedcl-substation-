@@ -375,3 +375,63 @@ footer.app-footer .footer-badge {
   }
 }
 
+/* ---------- 4-COLUMN GRID FORMAT FOR OPENED SECTIONS ---------- */
+.sub > .body {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px 14px !important;
+  padding: 14px !important;
+  align-items: end !important;
+}
+
+/* प्रत्येक रकाना (Label वर आणि Input खाली) */
+.sub > .body > .row {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.sub > .body > .row .lbl {
+  width: 100% !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #334155 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+}
+
+.sub > .body > .row input,
+.sub > .body > .row select,
+.sub > .body > .row .sel-wrap {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* + ADD MORE बटण आणि Remark ओळ पूर्ण रुंदीची (Full Width) ठेवण्यासाठी */
+.sub > .body > button.btn-o,
+.sub > .body > .remark-row {
+  grid-column: 1 / -1 !important;
+  justify-self: start !important;
+}
+
+/* टॅबलेट / लहान स्क्रीनवर ३ किंवा २ कॉलम */
+@media (max-width: 1024px) {
+  .sub > .body {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* मोबाईल मोडवर १ कॉलम (किंवा 2 हवे असल्यास repeat(2, 1fr) करा) */
+@media (max-width: 600px) {
+  .sub > .body {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+}
