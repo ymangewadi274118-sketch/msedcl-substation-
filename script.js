@@ -2,6 +2,7 @@
   "use strict";
 
   const KEY = "msedcl_sub_a4_v6";
+  const DEFAULT_SUBSTATION_NAME = "33/11 KV YALMAR MANGEWADI SUB-STATION";
   const DEFAULT_LISTS = {
     meter: ["SECURE", "L&T", "MINDA", "ELSTER"],
     meterType: [
@@ -98,7 +99,7 @@
   function updateHeaderSubstation() {
     const el = document.getElementById("headerSubstationName");
     if (!el) return;
-    const name = getSubstationName() || "33/11 KV YALMAR MANGEWADI SUB-STATION";
+    const name = getSubstationName() || DEFAULT_SUBSTATION_NAME;
     el.textContent = name;
   }
 
@@ -170,7 +171,7 @@
     pt11: { label: "PT 11KV DETAILS", fields: fPT(false) }
   };
 
-  /* ---------- MAIN SECTION STATUS BADGE (WORKING / DUMMY / IN PROGRESS / NOT AVAILABLE) ---------- */
+  /* ---------- MAIN SECTION STATUS BADGE ---------- */
   function applyStatusBadge(detailsEl, key) {
     const st = db.statuses[key] || "WORKING";
     detailsEl.classList.remove("is-dummy", "is-progress", "is-na");
@@ -649,7 +650,7 @@
     if (opts.pt) ["R", "Y", "B"].forEach(ph => parent.append(makeSub(prefix + "_pt_" + ph, ph + " PHASE PT", fPT(is33))));
   }
 
-  /* ---------- CLEAN A4 PDF GENERATION (NO BUTTONS, NO EXTRA BORDERS) ---------- */
+  /* ---------- CLEAN A4 PDF GENERATION (LARGE FONT + BORDERED + FILLED ONLY) ---------- */
   function collectFilledRows(subEl) {
     const rows = [];
     const body = subEl.querySelector(":scope > .body");
@@ -660,7 +661,7 @@
       const val = String(f.value || "").trim();
       if (!val) return;
       const sp = r.querySelector(".lbl span");
-      const rawLbl = sp ? sp.textContent.replace(/⋮⋮/g, "").trim() : "";
+      const rawLbl = sp ? sp.textContent.replace(/⋮⋮/g, "").replace(/\bDEL\b/g, "").trim() : "";
       const lbl = rawLbl || f.dataset.label || "";
       rows.push([lbl, val]);
     });
@@ -671,9 +672,9 @@
     const key = el.dataset.statusKey;
     if (!key || key === "sec_dash") return "";
     const st = db.statuses[key] || "WORKING";
-    if (st === "DUMMY") return ' <span style="background:#64748b;color:#fff;font-size:8.5px;padding:1px 6px;border-radius:10px;margin-left:6px;">DUMMY</span>';
-    if (st === "IN PROGRESS") return ' <span style="background:#f59e0b;color:#111;font-size:8.5px;padding:1px 6px;border-radius:10px;margin-left:6px;">IN PROGRESS</span>';
-    if (st === "NOT AVAILABLE") return ' <span style="background:#dc2626;color:#fff;font-size:8.5px;padding:1px 6px;border-radius:10px;margin-left:6px;">NOT AVAILABLE</span>';
+    if (st === "DUMMY") return ' <span style="background:#64748b;color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;">DUMMY</span>';
+    if (st === "IN PROGRESS") return ' <span style="background:#f59e0b;color:#111;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;">IN PROGRESS</span>';
+    if (st === "NOT AVAILABLE") return ' <span style="background:#dc2626;color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;">NOT AVAILABLE</span>';
     return "";
   }
 
@@ -683,26 +684,36 @@
     const subTitle = el.dataset.title || "";
     const directSubs = Array.from(el.querySelectorAll(":scope > details.sub"));
     const ownRows = isSub ? collectFilledRows(el) : [];
+    const stKey = el.dataset.statusKey;
+    const isNonWorking = stKey && stKey !== "sec_dash" && (db.statuses[stKey] || "WORKING") !== "WORKING";
     const stTag = statusTagHtml(el);
 
     if (ownRows.length) {
-      html += '<div style="margin-bottom:10px;page-break-inside:avoid;break-inside:avoid;">' +
-        '<div style="color:#0f3057;font-weight:700;font-size:11.5px;padding:3px 0;margin-bottom:2px;">' + esc(subTitle) + stTag + '</div>' +
-        '<table style="width:100%;border-collapse:collapse;font-size:11px;border:none;">' +
-        ownRows.map(pair => '<tr><td style="width:38%;padding:3px 6px;border:none;font-weight:700;color:#334155;">' + esc(pair[0]) + '</td><td style="width:62%;padding:3px 6px;border:none;color:#0f172a;">' + esc(pair[1]) + '</td></tr>').join("") +
+      html += '<div style="margin-bottom:14px;page-break-inside:avoid;break-inside:avoid;">' +
+        '<div style="color:#0f3057;font-weight:700;font-size:14.5px;padding:5px 8px;background:#eef4fb;border-left:4px solid #0f3057;margin-bottom:4px;">' + esc(subTitle) + stTag + '</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed;">' +
+        ownRows.map(pair =>
+          '<tr>' +
+            '<td style="width:36%;padding:7px 10px;border:1px solid #cbd5e1;font-weight:700;color:#1e293b;background:#f8fafc;word-break:break-word;">' + esc(pair[0]) + '</td>' +
+            '<td style="width:64%;padding:7px 10px;border:1px solid #cbd5e1;color:#0f172a;word-break:break-word;">' + esc(pair[1]) + '</td>' +
+          '</tr>'
+        ).join("") +
         '</table></div>';
     }
 
     if (directSubs.length) {
       let inner = "";
       directSubs.forEach(s => { inner += buildSectionReportHtml(s); });
-      if (inner || stTag) {
+      if (inner) {
         if (el.classList.contains("main")) {
           const col = el.style.getPropertyValue("--sec-color") || "#0f3057";
-          html += '<div style="margin-bottom:14px;"><div style="background:' + col + ';color:#fff;font-weight:700;font-size:12.5px;padding:5px 9px;margin-bottom:6px;page-break-after:avoid;break-after:avoid;">' + esc(subTitle) + stTag + '</div>' + inner + '</div>';
+          html += '<div style="margin-bottom:18px;"><div style="background:' + col + ';color:#fff;font-weight:700;font-size:16px;padding:8px 12px;margin-bottom:8px;border-radius:3px;page-break-after:avoid;break-after:avoid;">' + esc(subTitle) + stTag + '</div>' + inner + '</div>';
         } else {
-          html += '<div style="margin:6px 0 10px 4px;"><div style="font-weight:700;font-size:11.5px;color:#0f3057;padding-bottom:2px;margin-bottom:4px;page-break-after:avoid;break-after:avoid;">' + esc(subTitle) + stTag + '</div>' + inner + '</div>';
+          html += '<div style="margin:8px 0 14px 4px;"><div style="font-weight:700;font-size:14.5px;color:#0f3057;padding-bottom:3px;margin-bottom:6px;page-break-after:avoid;break-after:avoid;">' + esc(subTitle) + stTag + '</div>' + inner + '</div>';
         }
+      } else if (isNonWorking && el.classList.contains("main")) {
+        const col = el.style.getPropertyValue("--sec-color") || "#0f3057";
+        html += '<div style="margin-bottom:14px;"><div style="background:' + col + ';color:#fff;font-weight:700;font-size:15px;padding:7px 12px;border-radius:3px;">' + esc(subTitle) + stTag + '</div></div>';
       }
     }
     return html;
@@ -710,7 +721,7 @@
 
   function generateCleanA4Pdf(targetEl, reportTitle) {
     saveDB();
-    const ssName = getSubstationName() || "Substation";
+    const ssName = getSubstationName() || DEFAULT_SUBSTATION_NAME;
     const sections = targetEl ? [targetEl] : Array.from(document.querySelectorAll("#app > details.main"));
     let bodyHtml = "";
     sections.forEach(sec => { bodyHtml += buildSectionReportHtml(sec); });
@@ -724,19 +735,19 @@
     const dateStr = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
     const container = document.createElement("div");
-    container.style.cssText = "width:190mm;font-family:Arial,sans-serif;color:#111;background:#fff;padding:4px;";
+    container.style.cssText = "width:190mm;font-family:Arial,sans-serif;color:#0f172a;background:#fff;padding:6px;";
     container.innerHTML =
-      '<div style="background:#0f3057;color:#fff;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">' +
-        '<div><div style="font-size:12px;font-weight:700;">MSEDCL • ' + esc(ssName) + '</div><div style="font-size:10px;opacity:0.9;margin-top:2px;">' + esc(reportTitle) + '</div></div>' +
-        '<div style="text-align:right;font-size:9.5px;color:#ffd98a;"><div>Substation Report</div><div>' + esc(dateStr) + '</div></div>' +
+      '<div style="background:#0f3057;color:#fff;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;border-radius:4px;">' +
+        '<div><div style="font-size:16px;font-weight:700;">MSEDCL • ' + esc(ssName) + '</div><div style="font-size:12.5px;opacity:0.95;margin-top:3px;">' + esc(reportTitle) + '</div></div>' +
+        '<div style="text-align:right;font-size:12px;color:#fde68a;"><div>Substation Report</div><div>' + esc(dateStr) + '</div></div>' +
       '</div>' +
       '<div>' + bodyHtml + '</div>';
 
     const safeFile = (ssName + "_" + reportTitle).replace(/[^a-zA-Z0-9_-]+/g, "_") + ".pdf";
     const opt = {
-      margin: [10, 10, 14, 10],
+      margin: [10, 10, 16, 10],
       filename: safeFile,
-      image: { type: "jpeg", quality: 0.96 },
+      image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
       pagebreak: { mode: ["css", "legacy"] }
@@ -747,10 +758,10 @@
         const total = pdf.internal.getNumberOfPages();
         for (let i = 1; i <= total; i++) {
           pdf.setPage(i);
-          pdf.setFontSize(8);
-          pdf.setTextColor(100);
-          pdf.text(ssName + " — MSEDCL Substation Management System", 10, 291);
-          pdf.text("Page " + i + " of " + total, 200, 291, { align: "right" });
+          pdf.setFontSize(9.5);
+          pdf.setTextColor(71, 85, 105);
+          pdf.text(ssName + " — MSEDCL Substation Management System", 10, 290);
+          pdf.text("Page " + i + " of " + total, 200, 290, { align: "right" });
         }
       }).save();
     } else {
@@ -848,7 +859,7 @@
     if (!app) return;
     app.innerHTML = "";
 
-    // 1. DASHBOARD (NO STATUS OPTION, WITH EMAIL)
+    // 1. DASHBOARD
     const dash = makeMain("sec_dash", "DASHBOARD", "#1e293b", false, false, true);
     dash.append(makeSub("dash", "SUB-STATION INFO", [
       ["ZONE"],["CIRCLE"],["DIVISION"],["SUB-DIVISION"],["SECTION"],["SUB-STATION"],
@@ -862,7 +873,7 @@
     appendSavedExtraSubs(m33, "sec_m33");
     app.append(m33);
 
-    // 3. 33KV INCOMER 1, 2, 3 (WITH PQM)
+    // 3. 33KV INCOMER 1, 2, 3
     [1, 2, 3].forEach(n => {
       const key = "sec_inc33_" + n;
       const s = makeMain(key, "33KV INCOMER NO. " + n, "#16a34a", true, true, false);
@@ -871,7 +882,7 @@
       app.append(s);
     });
 
-    // 4. TRANSFORMER 1, 2, 3 (MAKE dropdown: JDS, IMP, CTR)
+    // 4. TRANSFORMER 1, 2, 3
     [1, 2, 3].forEach(n => {
       const key = "sec_tx_" + n;
       const s = makeMain(key, "TRANSFORMER NO. " + n, "#0f4c81", true, false, false);
@@ -893,7 +904,7 @@
       app.append(s);
     });
 
-    // 5. 11KV INCOMER 1, 2, 3 (WITH PQM)
+    // 5. 11KV INCOMER 1, 2, 3
     [1, 2, 3].forEach(n => {
       const key = "sec_inc11_" + n;
       const s = makeMain(key, "11KV INCOMER NO. " + n, "#ca8a04", true, false, false);
@@ -988,7 +999,7 @@
     });
     app.append(outMain);
 
-    // 9. SDT (ONLY FOR AG FEEDERS - WITH STATUS COLUMN)
+    // 9. SDT
     const sdtMain = makeMain("sec_sdt", "SDT (SPECIAL DESIGN TRANSFORMER - AG ONLY)", "#9f1239", false, false, false);
     groups.forEach(g => {
       const incKey = "sdt_inc_" + g.inc;
